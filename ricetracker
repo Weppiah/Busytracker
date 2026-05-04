@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌾 Rice Business Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#e8f5e9 0%,#e3f2fd 50%,#fff8e1 100%);min-height:100vh;color:#1a1a1a}
+.app{max-width:980px;margin:0 auto;padding:1rem}
+
+/* HEADER */
+.hdr{background:linear-gradient(90deg,#1b5e20,#2e7d32,#388e3c);border-radius:14px;padding:1rem 1.4rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(27,94,32,.3)}
+.hdr h1{font-size:20px;font-weight:800;color:#fff;letter-spacing:.3px}
+.hdr h1 span{font-size:22px;margin-right:6px}
+.hdr-sub{font-size:11px;color:#a5d6a7;margin-top:2px}
+
+/* LOGIN */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:80vh}
+.login-box{background:#fff;border-radius:18px;padding:2.5rem 2rem;width:100%;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,.12);border-top:5px solid #2e7d32}
+.login-logo{text-align:center;font-size:48px;margin-bottom:.5rem}
+.login-box h2{font-size:20px;font-weight:800;margin-bottom:4px;text-align:center;color:#1b5e20}
+.login-sub{text-align:center;font-size:12px;color:#888;margin-bottom:1.4rem}
+.rbtn{padding:8px 20px;border-radius:20px;cursor:pointer;font-size:13px;border:2px solid #e0e0e0;background:#fff;color:#666;font-weight:600;transition:all .2s}
+.rbtn.on{background:#1b5e20;color:#fff;border-color:#1b5e20;box-shadow:0 2px 8px rgba(27,94,32,.3)}
+.login-hint{font-size:11px;color:#999;margin-top:10px;text-align:center;background:#f9f9f9;border-radius:8px;padding:8px;border:1px dashed #e0e0e0}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin-bottom:1rem;flex-wrap:wrap;background:#fff;border-radius:12px;padding:5px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tab{padding:7px 12px;border-radius:9px;cursor:pointer;font-size:12px;border:none;background:transparent;color:#666;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:4px}
+.tab:hover{background:#f1f8e9;color:#2e7d32}
+.tab.on{background:linear-gradient(135deg,#2e7d32,#43a047);color:#fff;box-shadow:0 2px 8px rgba(46,125,50,.35)}
+.tab-icon{font-size:14px}
+
+/* CARDS */
+.card{background:#fff;border-radius:14px;padding:1rem 1.2rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(0,0,0,.07);border-left:4px solid #43a047}
+.card.blue{border-left-color:#1976d2}
+.card.amber{border-left-color:#f57c00}
+.card.red{border-left-color:#c62828}
+.card.purple{border-left-color:#6a1b9a}
+.card.teal{border-left-color:#00695c}
+.card.pink{border-left-color:#ad1457}
+.card h3{font-size:14px;font-weight:700;margin-bottom:.9rem;display:flex;align-items:center;gap:6px}
+.card h3 .hi{font-size:18px}
+
+/* FORM */
+label{display:block;font-size:11px;color:#555;margin-bottom:3px;font-weight:600}
+input,select{width:100%;padding:8px 10px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:12px;background:#fff;color:#1a1a1a;outline:none;transition:border .2s}
+input:focus,select:focus{border-color:#43a047;box-shadow:0 0 0 3px rgba(67,160,71,.1)}
+.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin-bottom:11px}
+.fg{margin-bottom:0}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:10px;cursor:pointer;font-size:12px;border:none;font-weight:700;transition:all .2s;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-g{background:linear-gradient(135deg,#2e7d32,#43a047);color:#fff;box-shadow:0 2px 8px rgba(46,125,50,.3)}
+.btn-b{background:linear-gradient(135deg,#1565c0,#1976d2);color:#fff;box-shadow:0 2px 8px rgba(21,101,192,.3)}
+.btn-w{background:linear-gradient(135deg,#e65100,#f57c00);color:#fff;box-shadow:0 2px 8px rgba(230,81,0,.3)}
+.btn-r{background:linear-gradient(135deg,#b71c1c,#c62828);color:#fff;box-shadow:0 2px 8px rgba(183,28,28,.3)}
+.btn-grey{background:#f5f5f5;color:#555;border:1px solid #ddd}
+.btn-grey:hover{background:#e8e8e8}
+.btn-xs{padding:3px 9px;font-size:11px;border-radius:7px;cursor:pointer;border:none;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.btn-xr{background:#fce8e6;color:#c62828}
+.btn-xg{background:#e8f5e9;color:#2e7d32}
+.btn-xb{background:#e3f2fd;color:#1565c0}
+
+/* METRICS */
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1rem}
+.met{border-radius:12px;padding:.9rem;text-align:center;position:relative;overflow:hidden}
+.met::before{content:'';position:absolute;top:-10px;right:-10px;width:50px;height:50px;border-radius:50%;opacity:.15}
+.met-green{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border:1px solid #a5d6a7}
+.met-green::before{background:#2e7d32}
+.met-blue{background:linear-gradient(135deg,#e3f2fd,#bbdefb);border:1px solid #90caf9}
+.met-blue::before{background:#1565c0}
+.met-amber{background:linear-gradient(135deg,#fff8e1,#ffecb3);border:1px solid #ffe082}
+.met-amber::before{background:#f57c00}
+.met-red{background:linear-gradient(135deg,#fce8e6,#ffcdd2);border:1px solid #ef9a9a}
+.met-red::before{background:#c62828}
+.met-purple{background:linear-gradient(135deg,#f3e5f5,#e1bee7);border:1px solid #ce93d8}
+.met-purple::before{background:#6a1b9a}
+.met-teal{background:linear-gradient(135deg,#e0f2f1,#b2dfdb);border:1px solid #80cbc4}
+.met-teal::before{background:#00695c}
+.met .vi{font-size:20px;margin-bottom:3px}
+.met .v{font-size:17px;font-weight:800;color:#1a1a1a}
+.met .l{font-size:10px;color:#555;margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{text-align:left;padding:8px 9px;color:#fff;font-weight:700;font-size:11px;background:#37474f}
+th:first-child{border-radius:8px 0 0 0}
+th:last-child{border-radius:0 8px 0 0}
+td{padding:7px 9px;border-bottom:1px solid #f0f0f0;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:#f9fbe7}
+tr:nth-child(even) td{background:#fafafa}
+tr:nth-child(even):hover td{background:#f9fbe7}
+tr:last-child td{border-bottom:none}
+
+/* BADGES */
+.bx{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.ba{background:#fce8e6;color:#c62828;border:1px solid #ef9a9a}
+.bw{background:#e3f2fd;color:#1565c0;border:1px solid #90caf9}
+.bp{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7}
+.bl{background:#fce8e6;color:#b71c1c;border:1px solid #ef9a9a}
+.bc{background:#fff8e1;color:#e65100;border:1px solid #ffe082}
+
+/* FILTER BAR */
+.filt{background:linear-gradient(135deg,#f8f9fa,#f1f3f4);border:1px solid #e0e0e0;border-radius:12px;padding:.8rem 1rem;margin-bottom:.9rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filt label{font-size:12px;color:#555;margin:0;font-weight:600}
+.filt input,.filt select{width:auto;padding:5px 9px;font-size:12px}
+.fi{display:flex;align-items:center;gap:5px}
+
+/* AUDIT TRAIL */
+.te{padding:9px 13px;border-left:4px solid #43a047;margin-bottom:8px;font-size:12px;background:linear-gradient(90deg,#f1f8e9,#fff);border-radius:0 8px 8px 0}
+.te .tm{font-size:11px;color:#888;margin-top:3px;display:flex;align-items:center;gap:6px}
+
+/* LOCK MSG */
+.lk{background:linear-gradient(135deg,#fff8e1,#ffecb3);color:#e65100;border:1px solid #ffe082;border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:.9rem;display:flex;align-items:center;gap:8px;font-weight:600}
+
+/* MISC */
+.ow{overflow-x:auto}
+.bar-w{background:#e8eaed;border-radius:6px;height:11px;overflow:hidden;margin:2px 0}
+.bar-i{height:100%;border-radius:6px;transition:width .5s}
+.exrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.7rem}
+.sec{display:none}.sec.on{display:block}
+.hid{display:none}
+.signout-btn{background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:700;transition:all .2s}
+.signout-btn:hover{background:rgba(255,255,255,.35)}
+
+/* SECTION HEADERS */
+.sec-hdr{display:flex;align-items:center;gap:8px;padding:6px 0;margin-bottom:.5rem;border-bottom:2px solid #e8f5e9}
+.sec-hdr .ico{font-size:22px}
+.sec-hdr h2{font-size:15px;font-weight:800;color:#1b5e20}
+
+/* STATUS PILL */
+.status-paid{color:#2e7d32;font-weight:700}
+.status-owed{color:#c62828;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- LOGIN -->
+<div id="LS">
+  <div class="hdr" style="margin-bottom:0;border-radius:14px 14px 0 0"><h1><span>🌾</span> Rice Business Tracker</h1></div>
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">🌾</div>
+      <h2>Rice Business Tracker</h2>
+      <p class="login-sub">Sign in to manage your business</p>
+      <div style="display:flex;justify-content:center;gap:8px;margin-bottom:1.2rem">
+        <button class="rbtn on" id="ba" onclick="sr('admin')">👑 Admin</button>
+        <button class="rbtn" id="bw" onclick="sr('worker')">👷 Worker</button>
+      </div>
+      <div class="fg"><label>👤 Username</label><input id="lu" type="text" placeholder="Enter username"></div>
+      <div class="fg" style="margin-top:9px"><label>🔒 Password</label><input id="lp" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()"></div>
+      <div id="le" style="color:#c62828;font-size:12px;margin:7px 0;display:none;background:#fce8e6;padding:7px 10px;border-radius:8px;font-weight:600">❌ Invalid credentials. Please try again.</div>
+      <button onclick="login()" style="margin-top:13px;width:100%;padding:11px;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#1b5e20,#2e7d32,#43a047);color:#fff;border:none;border-radius:10px;font-weight:800;letter-spacing:.3px;box-shadow:0 4px 12px rgba(27,94,32,.4)">🔑 Sign In</button>
+      <div class="login-hint">🔐 Admin: admin / admin123 &nbsp;|&nbsp; Worker: worker / rice2024</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="MS" class="hid">
+  <div class="hdr">
+    <div>
+      <h1><span>🌾</span> Rice Business Tracker</h1>
+      <div class="hdr-sub" id="ul"></div>
+    </div>
+    <button class="signout-btn" onclick="logout()">🚪 Sign Out</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="st('dash')"><span class="tab-icon">📊</span>Dashboard</button>
+    <button class="tab" onclick="st('buy')"><span class="tab-icon">🛒</span>Purchases</button>
+    <button class="tab" onclick="st('sell')"><span class="tab-icon">💰</span>Sales</button>
+    <button class="tab" onclick="st('credit')"><span class="tab-icon">📋</span>Credit</button>
+    <button class="tab" onclick="st('lab')"><span class="tab-icon">👷</span>Labour</button>
+    <button class="tab" onclick="st('trn')"><span class="tab-icon">🚚</span>Transport</button>
+    <button class="tab" onclick="st('exp')"><span class="tab-icon">🧾</span>Expenses</button>
+    <button class="tab" onclick="st('pl')"><span class="tab-icon">📈</span>P&amp;L</button>
+    <button class="tab" onclick="st('stock')"><span class="tab-icon">📦</span>Stock</button>
+    <button class="tab" onclick="st('audit')"><span class="tab-icon">🕵️</span>Audit</button>
+    <button class="tab" id="tab-users" onclick="st('users')"><span class="tab-icon">👥</span>Users</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="t-dash" class="sec on">
+    <div class="sec-hdr"><span class="ico">📊</span><h2>Business Dashboard</h2></div>
+    <div class="mets" id="dm"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="card blue"><h3><span class="hi">🕐</span> Recent Activity</h3><div class="ow"><table><thead><tr><th style="width:68px">Date</th><th style="width:76px">Type</th><th>Detail</th><th style="width:90px">Amount</th></tr></thead><tbody id="dt"></tbody></table></div></div>
+      <div class="card amber"><h3><span class="hi">📊</span> Revenue vs Costs</h3><div id="db"></div></div>
+    </div>
+  </div>
+
+  <!-- PURCHASES -->
+  <div id="t-buy" class="sec">
+    <div class="sec-hdr"><span class="ico">🛒</span><h2>Rice Purchases</h2></div>
+    <div class="card">
+      <h3><span class="hi">➕</span> Record Purchase</h3>
+      <div class="fr">
+        <div class="fg"><label>📅 Date</label><input type="date" id="p-d"></div>
+        <div class="fg"><label>🌾 Rice type</label><input type="text" id="p-t" placeholder="Local / Imported"></div>
+        <div class="fg"><label>🛍️ Bags</label><input type="number" id="p-b" min="1" placeholder="0"></div>
+        <div class="fg"><label>💵 Price / bag (GHS)</label><input type="number" id="p-p" min="0" placeholder="0"></div>
+        <div class="fg"><label>🗄️ Sack cost (GHS)</label><input type="number" id="p-s" min="0" placeholder="0"></div>
+        <div class="fg"><label>🏪 Supplier</label><input type="text" id="p-sp" placeholder="Name"></div>
+      </div>
+      <button class="btn btn-g" onclick="addP()">➕ Add Purchase</button>
+    </div>
+    <div class="card blue">
+      <h3><span class="hi">📋</span> Purchase Records</h3>
+      <div class="filt">
+        <div class="fi"><label>📅 From</label><input type="date" id="pf-a"></div>
+        <div class="fi"><label>To</label><input type="date" id="pf-b"></div>
+        <button class="btn btn-grey" onclick="rBuy()">🔍 Filter</button>
+        <button class="btn btn-grey" onclick="clf('pf-a','pf-b',rBuy)">✖ Clear</button>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-b" onclick="xCSV('purchases')">📥 CSV</button>
+          <button class="btn btn-w" onclick="xPDF('purchases')">🖨️ PDF</button>
+        </div>
+      </div>
+      <div class="ow"><table><thead><tr><th style="width:70px">Date</th><th style="width:72px">Type</th><th style="width:44px">Bags</th><th style="width:82px">Price/bag</th><th style="width:80px">Sack</th><th style="width:90px">Total</th><th>Supplier</th><th style="width:52px">By</th><th style="width:36px"></th></tr></thead><tbody id="ptb"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SALES -->
+  <div id="t-sell" class="sec">
+    <div class="sec-hdr"><span class="ico">💰</span><h2>Sales Records</h2></div>
+    <div class="card">
+      <h3><span class="hi">💰</span> Record Sale</h3>
+      <div class="fr">
+        <div class="fg"><label>📅 Date</label><input type="date" id="s-d"></div>
+        <div class="fg"><label>🌾 Rice type</label><input type="text" id="s-t" placeholder="Local / Imported"></div>
+        <div class="fg"><label>🛍️ Bags sold</label><input type="number" id="s-b" min="1" placeholder="0"></div>
+        <div class="fg"><label>💵 Price / bag (GHS)</label><input type="number" id="s-p" min="0" placeholder="0"></div>
+        <div class="fg"><label>👤 Buyer</label><input type="text" id="s-by" placeholder="Name"></div>
+        <div class="fg"><label>💳 Payment method</label><select id="s-pm"><option>Cash</option><option>Mobile money</option><option>Bank transfer</option><option>Credit</option></select></div>
+      </div>
+      <button class="btn btn-g" onclick="addS()">✅ Record Sale</button>
+    </div>
+    <div class="card teal">
+      <h3><span class="hi">📋</span> Sales Records</h3>
+      <div class="filt">
+        <div class="fi"><label>📅 From</label><input type="date" id="sf-a"></div>
+        <div class="fi"><label>To</label><input type="date" id="sf-b"></div>
+        <div class="fi"><label>💳 Payment</label><select id="sf-p" onchange="rSell()"><option value="">All</option><option>Cash</option><option>Mobile money</option><option>Bank transfer</option><option>Credit</option></select></div>
+        <button class="btn btn-grey" onclick="rSell()">🔍 Filter</button>
+        <button class="btn btn-grey" onclick="clf('sf-a','sf-b',rSell);g('sf-p').value=''">✖ Clear</button>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-b" onclick="xCSV('sales')">📥 CSV</button>
+          <button class="btn btn-w" onclick="xPDF('sales')">🖨️ PDF</button>
+        </div>
+      </div>
+      <div class="ow"><table><thead><tr><th style="width:70px">Date</th><th style="width:68px">Type</th><th style="width:44px">Bags</th><th style="width:82px">Price/bag</th><th style="width:90px">Revenue</th><th>Buyer</th><th style="width:90px">Payment</th><th style="width:52px">By</th><th style="width:36px"></th></tr></thead><tbody id="stb"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- CREDIT -->
+  <div id="t-credit" class="sec">
+    <div class="sec-hdr"><span class="ico">📋</span><h2>Credit Sales Tracker</h2></div>
+    <div class="card amber">
+      <h3><span class="hi">➕</span> Record Credit Sale</h3>
+      <div class="fr">
+        <div class="fg"><label>📅 Date of sale</label><input type="date" id="c-d"></div>
+        <div class="fg"><label>👤 Buyer name</label><input type="text" id="c-n" placeholder="Full name"></div>
+        <div class="fg"><label>📱 Phone</label><input type="text" id="c-ph" placeholder="0XX XXX XXXX"></div>
+        <div class="fg"><label>🌾 Rice type</label><input type="text" id="c-t" placeholder="Local / Imported"></div>
+        <div class="fg"><label>🛍️ Bags</label><input type="number" id="c-b" min="1" placeholder="0"></div>
+        <div class="fg"><label>💵 Price / bag (GHS)</label><input type="number" id="c-p" min="0" placeholder="0"></div>
+        <div class="fg"><label>💰 Paid now (GHS)</label><input type="number" id="c-paid" min="0" placeholder="0"></div>
+        <div class="fg"><label>📅 Due date</label><input type="date" id="c-due"></div>
+      </div>
+      <button class="btn btn-g" onclick="addC()">➕ Add Credit Sale</button>
+    </div>
+    <div class="card red">
+      <h3><span class="hi">⚠️</span> Credit Tracker</h3>
+      <div class="filt">
+        <div class="fi"><label>📅 From</label><input type="date" id="cf-a"></div>
+        <div class="fi"><label>To</label><input type="date" id="cf-b"></div>
+        <div class="fi"><label>📌 Status</label><select id="cf-s" onchange="rCredit()"><option value="">All</option><option>Unpaid</option><option>Part paid</option><option>Paid</option><option>Overdue</option></select></div>
+        <button class="btn btn-grey" onclick="rCredit()">🔍 Filter</button>
+        <button class="btn btn-grey" onclick="clf('cf-a','cf-b',rCredit);g('cf-s').value=''">✖ Clear</button>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-b" onclick="xCSV('credit')">📥 CSV</button>
+          <button class="btn btn-w" onclick="xPDF('credit')">🖨️ PDF</button>
+        </div>
+      </div>
+      <div class="mets" id="cm"></div>
+      <div class="ow"><table><thead><tr><th style="width:70px">Date</th><th>Buyer</th><th style="width:90px">Phone</th><th style="width:44px">Bags</th><th style="width:82px">Total</th><th style="width:76px">Paid</th><th style="width:76px">Balance</th><th style="width:70px">Due date</th><th style="width:64px">Status</th><th style="width:36px"></th></tr></thead><tbody id="ctb"></tbody></table></div>
+    </div>
+    <div class="card purple">
+      <h3><span class="hi">💳</span> Record Payment Against Credit</h3>
+      <div class="fr">
+        <div class="fg"><label>🔢 Credit ID (from table)</label><input type="number" id="pay-id" placeholder="ID number"></div>
+        <div class="fg"><label>💰 Payment amount (GHS)</label><input type="number" id="pay-a" min="0" placeholder="0"></div>
+        <div class="fg"><label>📅 Date</label><input type="date" id="pay-d"></div>
+        <div class="fg"><label>📝 Note</label><input type="text" id="pay-n" placeholder="Optional"></div>
+      </div>
+      <button class="btn btn-g" onclick="addPay()">✅ Record Payment</button>
+    </div>
+  </div>
+
+  <!-- LABOUR -->
+  <div id="t-lab" class="sec">
+    <div class="sec-hdr"><span class="ico">👷</span><h2>Labour Payments</h2></div>
+    <div class="card">
+      <h3><span class="hi">➕</span> Record Labour Payment</h3>
+      <div class="fr">
+        <div class="fg"><label>📅 Date</label><input type="date" id="l-d"></div>
+        <div class="fg"><label>👤 Worker name</label><input type="text" id="l-n" placeholder="Name"></div>
+        <div class="fg"><label>🗄️ Sacks loaded</label><input type="number" id="l-s" min="0" placeholder="0"></div>
+        <div class="fg"><label>💵 Rate / sack (GHS)</label><input type="number" id="l-r" min="0" placeholder="0"></div>
+        <div class="fg"><label>📝 Notes</label><input type="text" id="l-nt" placeholder="Optional"></div>
+      </div>
+      <button class="btn btn-g" onclick="addL()">➕ Add Payment</button>
+    </div>
+    <div class="card purple">
+      <h3><span class="hi">📋</span> Labour Records</h3>
+      <div class="filt">
+        <div class="fi"><label>📅 From</label><input type="date" id="lf-a"></div>
+        <div class="fi"><label>To</label><input type="date" id="lf-b"></div>
+        <button class="btn btn-grey" onclick="rLab()">🔍 Filter</button>
+        <button class="btn btn-grey" onclick="clf('lf-a','lf-b',rLab)">✖ Clear</button>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-b" onclick="xCSV('labour')">📥 CSV</button>
+          <button class="btn btn-w" onclick="xPDF('labour')">🖨️ PDF</button>
+        </div>
+      </div>
+      <div class="ow"><table><thead><tr><th style="width:70px">Date</th><th>Worker</th><th style="width:48px">Sacks</th><th style="width:82px">Rate/sack</th><th style="width:90px">Total</th><th>Notes</th><th style="width:52px">By</th><th style="width:36px"></th></tr></thead><tbody id="ltb"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- TRANSPORT -->
+  <div id="t-trn" class="sec">
+    <div class="sec-hdr"><span class="ico">🚚</span><h2>Transport Records</h2></div>
+    <div class="card">
+      <h3><span class="hi">➕</span> Record Transport</h3>
+      <div class="fr">
+        <div class="fg"><label>📅 Date</label><input type="date" id="tr-d"></div>
+        <div class="fg"><label>📍 Destination</label><select id="tr-dest"><option>Kumasi</option><option>Accra</option><option>Nsawam</option><option>Tepa</option><option>Other</option></select></div>
+        <div class="fg"><label>🛍️ Bags</label><input type="number" id="tr-b" min="0" placeholder="0"></div>
+        <div class="fg"><label>💵 Fee / bag (GHS)</label><input type="number" id="tr-f" min="0" placeholder="0"></div>
+        <div class="fg"><label>🚗 Driver</label><input type="text" id="tr-dr" placeholder="Optional"></div>
+      </div>
+      <button class="btn btn-g" onclick="addT()">➕ Add Transport</button>
+    </div>
+    <div class="card blue">
+      <h3><span class="hi">📋</span> Transport Records</h3>
+      <div class="filt">
+        <div class="fi"><label>📅 From</label><input type="date" id="tf-a"></div>
+        <div class="fi"><label>To</label><input type="date" id="tf-b"></div>
+        <div class="fi"><label>📍 Destination</label><select id="tf-dest" onchange="rTrn()"><option value="">All</option><option>Kumasi</option><option>Accra</option><option>Nsawam</option><option>Tepa</option><option>Other</option></select></div>
+        <button class="btn btn-grey" onclick="rTrn()">🔍 Filter</button>
+        <button class="btn btn-grey" onclick="clf('tf-a','tf-b',rTrn);g('tf-dest').value=''">✖ Clear</button>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-b" onclick="xCSV('transport')">📥 CSV</button>
+          <button class="btn btn-w" onclick="xPDF('transport')">🖨️ PDF</button>
+        </div>
+      </div>
+      <div class="ow"><table><thead><tr><th style="width:70px">Date</th><th style="width:78px">Destination</th><th style="width:44px">Bags</th><th style="width:82px">Fee/bag</th><th style="width:90px">Total</th><th>Driver</th><th style="width:52px">By</th><th style="width:36px"></th></tr></thead><tbody id="ttb"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div id="t-exp" class="sec">
+    <div class="sec-hdr"><span class="ico">🧾</span><h2>Other Expenses</h2></div>
+    <div class="card">
+      <h3><span class="hi">➕</span> Record Expense</h3>
+      <div class="fr">
+        <div class="fg"><label>📅 Date</label><input type="date" id="e-d"></div>
+        <div class="fg"><label>📝 Description</label><input type="text" id="e-desc" placeholder="Fuel, Twine..."></div>
+        <div class="fg"><label>💵 Amount (GHS)</label><input type="number" id="e-a" min="0" placeholder="0"></div>
+        <div class="fg"><label>🏷️ Category</label><select id="e-c"><option>Fuel</option><option>Equipment</option><option>Storage</option><option>Food/Water</option><option>Other</option></select></div>
+      </div>
+      <button class="btn btn-g" onclick="addE()">➕ Add Expense</button>
+    </div>
+    <div class="card pink">
+      <h3><span class="hi">📋</span> Expense Records</h3>
+      <div class="filt">
+        <div class="fi"><label>📅 From</label><input type="date" id="ef-a"></div>
+        <div class="fi"><label>To</label><input type="date" id="ef-b"></div>
+        <div class="fi"><label>🏷️ Category</label><select id="ef-c" onchange="rExp()"><option value="">All</option><option>Fuel</option><option>Equipment</option><option>Storage</option><option>Food/Water</option><option>Other</option></select></div>
+        <button class="btn btn-grey" onclick="rExp()">🔍 Filter</button>
+        <button class="btn btn-grey" onclick="clf('ef-a','ef-b',rExp);g('ef-c').value=''">✖ Clear</button>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-b" onclick="xCSV('expenses')">📥 CSV</button>
+          <button class="btn btn-w" onclick="xPDF('expenses')">🖨️ PDF</button>
+        </div>
+      </div>
+      <div class="ow"><table><thead><tr><th style="width:70px">Date</th><th>Description</th><th style="width:78px">Category</th><th style="width:90px">Amount</th><th style="width:52px">By</th><th style="width:36px"></th></tr></thead><tbody id="etb"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- P&L -->
+  <div id="t-pl" class="sec">
+    <div class="sec-hdr"><span class="ico">📈</span><h2>Profit &amp; Loss</h2></div>
+    <div id="pl-lk" class="lk hid">🔒 Full P&amp;L detail is admin-only.</div>
+    <div class="filt">
+      <div class="fi"><label>📅 Report from</label><input type="date" id="plf-a"></div>
+      <div class="fi"><label>To</label><input type="date" id="plf-b"></div>
+      <button class="btn btn-grey" onclick="rPL()">🔍 Apply</button>
+      <button class="btn btn-grey" onclick="clf('plf-a','plf-b',rPL)">🔄 All time</button>
+    </div>
+    <div class="mets" id="plm"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="card amber"><h3><span class="hi">📊</span> Cost Breakdown</h3><div id="plcb"></div></div>
+      <div class="card teal">
+        <h3><span class="hi">📤</span> Export Records</h3>
+        <p style="font-size:12px;color:#555;margin-bottom:.8rem">Download any section as CSV or PDF</p>
+        <div class="exrow">
+          <button class="btn btn-b" onclick="xCSV('purchases')">📥 Purchases CSV</button>
+          <button class="btn btn-b" onclick="xCSV('sales')">📥 Sales CSV</button>
+          <button class="btn btn-b" onclick="xCSV('credit')">📥 Credit CSV</button>
+          <button class="btn btn-b" onclick="xCSV('labour')">📥 Labour CSV</button>
+          <button class="btn btn-b" onclick="xCSV('transport')">📥 Transport CSV</button>
+          <button class="btn btn-b" onclick="xCSV('expenses')">📥 Expenses CSV</button>
+          <button class="btn btn-b" onclick="xCSV('all')">📦 All Data CSV</button>
+        </div>
+        <div class="exrow">
+          <button class="btn btn-w" onclick="xPDF('purchases')">🖨️ Purchases PDF</button>
+          <button class="btn btn-w" onclick="xPDF('sales')">🖨️ Sales PDF</button>
+          <button class="btn btn-w" onclick="xPDF('credit')">🖨️ Credit PDF</button>
+          <button class="btn btn-w" onclick="xPDF('labour')">🖨️ Labour PDF</button>
+          <button class="btn btn-w" onclick="xPDF('transport')">🖨️ Transport PDF</button>
+          <button class="btn btn-w" onclick="xPDF('expenses')">🖨️ Expenses PDF</button>
+          <button class="btn btn-w" onclick="xPDF('pl')">📄 Full P&amp;L PDF</button>
+        </div>
+      </div>
+    </div>
+    <div class="card purple" id="pl-sd">
+      <h3><span class="hi">💹</span> Sales Profit Detail (Admin Only)</h3>
+      <div class="ow"><table><thead><tr><th style="width:70px">Date</th><th>Type</th><th style="width:44px">Bags</th><th style="width:90px">Revenue</th><th style="width:90px">Est. cost</th><th style="width:90px">Gross profit</th><th style="width:68px">Margin</th></tr></thead><tbody id="plstb"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- STOCK -->
+  <div id="t-stock" class="sec">
+    <div class="sec-hdr"><span class="ico">📦</span><h2>Stock Management</h2></div>
+    <div id="sk-lk" class="lk hid">🔒 Only admin can edit stock levels.</div>
+    <div class="mets" id="skm"></div>
+    <div class="card" id="sk-ed">
+      <h3><span class="hi">✏️</span> Update Stock</h3>
+      <div class="fr">
+        <div class="fg"><label>🌾 Bags of rice</label><input type="number" id="sk-r" min="0" placeholder="0"></div>
+        <div class="fg"><label>🗄️ Empty sacks</label><input type="number" id="sk-s" min="0" placeholder="0"></div>
+        <div class="fg"><label>📦 Other items</label><input type="text" id="sk-o" placeholder="e.g. Twine 10 rolls"></div>
+        <div class="fg"><label>📝 Notes</label><input type="text" id="sk-n" placeholder="Optional"></div>
+      </div>
+      <button class="btn btn-g" onclick="upStock()">💾 Save Stock</button>
+    </div>
+  </div>
+
+  <!-- AUDIT TRAIL -->
+  <div id="t-audit" class="sec">
+    <div class="sec-hdr"><span class="ico">🕵️</span><h2>Audit Trail</h2></div>
+    <div class="card">
+      <h3><span class="hi">🔍</span> All Activity Log</h3>
+      <div class="filt">
+        <div class="fi"><label>📅 From</label><input type="date" id="af-a"></div>
+        <div class="fi"><label>To</label><input type="date" id="af-b"></div>
+        <button class="btn btn-grey" onclick="rAudit()">🔍 Filter</button>
+        <button class="btn btn-grey" onclick="clf('af-a','af-b',rAudit)">✖ Clear</button>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-b" onclick="xCSV('trail')">📥 CSV</button>
+          <button class="btn btn-w" onclick="xPDF('trail')">🖨️ PDF</button>
+        </div>
+      </div>
+      <div id="aul"></div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div id="t-users" class="sec">
+    <div class="sec-hdr"><span class="ico">👥</span><h2>User Management</h2></div>
+    <div id="users-lock" class="lk hid">🔒 Only admin can manage users.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="card" id="user-form-card">
+        <h3><span class="hi" id="uform-icon">➕</span> <span id="uform-title">Add New User</span></h3>
+        <input type="hidden" id="u-edit-id">
+        <div class="fr" style="grid-template-columns:1fr">
+          <div class="fg"><label>👤 Username</label><input type="text" id="u-name" placeholder="e.g. kofi2024" autocomplete="off"></div>
+          <div class="fg"><label>🔒 Password</label><input type="password" id="u-pass" placeholder="Set a password" autocomplete="new-password"></div>
+          <div class="fg"><label>🎭 Role</label>
+            <select id="u-role">
+              <option value="worker">👷 Worker</option>
+              <option value="admin">👑 Admin</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn-g" onclick="saveUser()">💾 Save User</button>
+          <button class="btn btn-grey" id="u-cancel" onclick="cancelEdit()" style="display:none">✖ Cancel</button>
+        </div>
+        <p style="font-size:11px;color:#777;margin-top:10px;background:#f9fbe7;border-radius:7px;padding:8px;border:1px solid #e8f5e9">⚠️ Usernames must be unique and cannot be blank. All user data is saved in this browser. Workers cannot see this tab.</p>
+      </div>
+      <div class="card teal">
+        <h3><span class="hi">📊</span> User Summary</h3>
+        <div class="mets" id="user-mets" style="grid-template-columns:1fr 1fr;margin-bottom:0"></div>
+      </div>
+    </div>
+    <div class="card blue">
+      <h3><span class="hi">📋</span> All Users</h3>
+      <div class="ow">
+        <table>
+          <thead><tr>
+            <th style="width:40px">#</th>
+            <th>Username</th>
+            <th style="width:90px">Role</th>
+            <th style="width:130px">Last login</th>
+            <th style="width:75px">Status</th>
+            <th style="width:120px">Actions</th>
+          </tr></thead>
+          <tbody id="user-tbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const MASTER={username:'admin',pass:'admin123',role:'admin'};
+let USERS=[];
+let cu=null,cr=null,cuid=null;
+let D={purchases:[],sales:[],credit:[],labour:[],transport:[],expenses:[],stock:{rice:0,sacks:0,other:'',notes:''},trail:[]};
+
+function svU(){try{localStorage.setItem('rbt_users',JSON.stringify(USERS))}catch(e){}}
+function ldU(){
+  try{const d=localStorage.getItem('rbt_users');if(d){USERS=JSON.parse(d);return}}catch(e){}
+  USERS=[{id:1,username:'admin',pass:'admin123',role:'admin',active:true,lastLogin:'',created:nw()},{id:2,username:'worker',pass:'rice2024',role:'worker',active:true,lastLogin:'',created:nw()}];
+  svU();
+}
+function sv(){try{localStorage.setItem('rbt',JSON.stringify(D))}catch(e){}}
+function ld(){try{const d=localStorage.getItem('rbt');if(d)D=JSON.parse(d)}catch(e){}}
+ldU();ld();
+function sr(r){g('ba').classList.toggle('on',r==='admin');g('bw').classList.toggle('on',r==='worker')}
+function login(){
+  const u=g('lu').value.trim(),p=g('lp').value,e=g('le');
+  const found=USERS.find(x=>x.username===u&&x.pass===p&&x.active!==false);
+  if(found){
+    cu=found.username;cr=found.role;cuid=found.id;
+    found.lastLogin=nw();svU();
+    g('LS').classList.add('hid');g('MS').classList.remove('hid');
+    g('ul').innerHTML=(cr==='admin'?'👑':'👷')+' Signed in as <strong>'+cu+'</strong> &nbsp;<span class="bx b'+(cr==='admin'?'a':'w')+'">'+(cr==='admin'?'Admin':'Worker')+'</span>';
+    const ut=g('tab-users');if(ut)ut.style.display=cr==='admin'?'':'none';
+    e.style.display='none';today();rAll();
+  }else{e.style.display='block'}
+}
+function logout(){cu=null;cr=null;g('LS').classList.remove('hid');g('MS').classList.add('hid')}
+function st(t){const ts=['dash','buy','sell','credit','lab','trn','exp','pl','stock','audit','users'];document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',ts[i]===t));document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));g('t-'+t).classList.add('on');rAll()}
+function today(){const d=new Date().toISOString().split('T')[0];['p-d','s-d','l-d','tr-d','e-d','c-d','pay-d'].forEach(id=>{const el=g(id);if(el)el.value=d})}
+function g(id){return document.getElementById(id)}
+function gv(id){return g(id)?g(id).value.trim():''}
+function gn(id){return parseFloat(g(id)?g(id).value:0)||0}
+function ghs(n){return 'GHS '+(+n).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function nw(){return new Date().toLocaleString('en-GH',{dateStyle:'medium',timeStyle:'short'})}
+function tr(a,d){D.trail.unshift({id:Date.now(),time:nw(),user:cu,role:cr,action:a,detail:d});sv()}
+function ia(){return cr==='admin'}
+function del(arr,id,lbl){if(!ia()){alert('Only admin can delete records');return}if(!confirm('Delete this record?'))return;const i=D[arr].findIndex(r=>r.id===id);if(i>-1){tr('Deleted',lbl);D[arr].splice(i,1);sv();rAll()}}
+function db(arr,id,lbl){return ia()?'<button class="btn-xs btn-xr" onclick="del(\''+arr+'\','+id+',\''+lbl+'\')">🗑️</button>':''}
+function inR(date,from,to){if(!date)return true;if(from&&date<from)return false;if(to&&date>to)return false;return true}
+function clf(a,b,fn){g(a).value='';g(b).value='';fn()}
+function rAll(){rDash();rBuy();rSell();rCredit();rLab();rTrn();rExp();rPL();rStock();rAudit();rUsers()}
+function addP(){const date=gv('p-d'),type=gv('p-t')||'Local',bags=gn('p-b'),ppb=gn('p-p'),sack=gn('p-s'),sup=gv('p-sp')||'-';if(!date||bags<=0||ppb<=0){alert('Please fill in date, bags and price per bag');return}const total=bags*ppb+sack;D.purchases.push({id:Date.now(),date,type,bags,ppb,sack,sup,total,by:cu});tr('Purchase',bags+' bags '+type+' @ '+ghs(ppb)+' = '+ghs(total));['p-b','p-p','p-s','p-t','p-sp'].forEach(x=>g(x).value='');rAll()}
+function addS(){const date=gv('s-d'),type=gv('s-t')||'Local',bags=gn('s-b'),price=gn('s-p'),buyer=gv('s-by')||'-',pm=gv('s-pm');if(!date||bags<=0||price<=0){alert('Please fill in date, bags and price');return}const revenue=bags*price;D.sales.push({id:Date.now(),date,type,bags,price,buyer,pm,revenue,by:cu});tr('Sale',bags+' bags '+type+' @ '+ghs(price)+' = '+ghs(revenue)+' ('+pm+')');if(pm==='Credit'){D.credit.push({id:Date.now()+1,date,buyer,phone:'-',type,bags,price,total:revenue,paid:0,balance:revenue,due:'',payments:[],by:cu});tr('Auto credit','Credit sale added to credit tracker')}['s-b','s-p','s-t','s-by'].forEach(x=>g(x).value='');sv();rAll()}
+function addC(){const date=gv('c-d'),name=gv('c-n'),phone=gv('c-ph')||'-',type=gv('c-t')||'Local',bags=gn('c-b'),price=gn('c-p'),paid=gn('c-paid'),due=gv('c-due');if(!date||!name||bags<=0||price<=0){alert('Please fill in date, buyer name, bags and price');return}const total=bags*price,balance=total-paid;D.credit.push({id:Date.now(),date,buyer:name,phone,type,bags,price,total,paid,balance,due,payments:paid>0?[{date,amt:paid,note:'Initial payment'}]:[],by:cu});D.sales.push({id:Date.now()+2,date,type,bags,price,buyer:name,pm:'Credit',revenue:total,by:cu});tr('Credit sale',name+': '+bags+' bags, total '+ghs(total)+', paid '+ghs(paid)+', balance '+ghs(balance));['c-n','c-ph','c-t','c-b','c-p','c-paid','c-due'].forEach(x=>g(x).value='');sv();rAll()}
+function addPay(){const cid=parseInt(gv('pay-id')),amt=gn('pay-a'),date=gv('pay-d'),note=gv('pay-n');if(!cid||amt<=0||!date){alert('Please fill in the Credit ID, amount and date');return}const rec=D.credit.find(r=>r.id===cid);if(!rec){alert('Credit ID not found in records');return}rec.paid=+(rec.paid+amt).toFixed(2);rec.balance=+(rec.total-rec.paid).toFixed(2);if(rec.balance<0)rec.balance=0;rec.payments.push({date,amt,note:note||'-'});tr('Credit payment',rec.buyer+': paid '+ghs(amt)+', balance now '+ghs(rec.balance));['pay-id','pay-a','pay-n'].forEach(x=>g(x).value='');sv();rAll()}
+function addL(){const date=gv('l-d'),name=gv('l-n'),sacks=gn('l-s'),rate=gn('l-r'),notes=gv('l-nt');if(!date||!name||sacks<=0){alert('Please fill in date, name and sacks');return}const total=sacks*rate;D.labour.push({id:Date.now(),date,name,sacks,rate,notes,total,by:cu});tr('Labour',name+': '+sacks+' sacks @ '+ghs(rate)+' = '+ghs(total));['l-n','l-s','l-r','l-nt'].forEach(x=>g(x).value='');sv();rAll()}
+function addT(){const date=gv('tr-d'),dest=gv('tr-dest'),bags=gn('tr-b'),fee=gn('tr-f'),driver=gv('tr-dr')||'-';if(!date||bags<=0||fee<=0){alert('Please fill in date, bags and fee');return}const total=bags*fee;D.transport.push({id:Date.now(),date,dest,bags,fee,driver,total,by:cu});tr('Transport',bags+' bags to '+dest+' @ '+ghs(fee)+' = '+ghs(total));['tr-b','tr-f','tr-dr'].forEach(x=>g(x).value='');sv();rAll()}
+function addE(){const date=gv('e-d'),desc=gv('e-desc'),amt=gn('e-a'),cat=gv('e-c');if(!date||!desc||amt<=0){alert('Please fill in all expense fields');return}D.expenses.push({id:Date.now(),date,desc,cat,amt,by:cu});tr('Expense',desc+' ('+cat+'): '+ghs(amt));['e-desc','e-a'].forEach(x=>g(x).value='');sv();rAll()}
+function upStock(){if(!ia()){alert('Only admin can update stock');return}D.stock={rice:gn('sk-r'),sacks:gn('sk-s'),other:gv('sk-o'),notes:gv('sk-n')};tr('Stock update','Rice:'+D.stock.rice+' bags, Sacks:'+D.stock.sacks);sv();rAll()}
+function cSt(r){const today=new Date().toISOString().split('T')[0];if(r.balance<=0)return'Paid';if(r.paid>0&&r.balance>0)return'Part paid';if(r.due&&today>r.due)return'Overdue';return'Unpaid'}
+function sBdg(s){const icons={Paid:'✅',Overdue:'🔴','Part paid':'🟡',Unpaid:'⬜'};const cls={Paid:'bp',Overdue:'ba','Part paid':'bc',Unpaid:'bl'};return'<span class="bx '+(cls[s]||'bl')+'">'+(icons[s]||'')+' '+s+'</span>'}
+function calcT(from,to){
+  const fp=D.purchases.filter(r=>inR(r.date,from,to));const fs=D.sales.filter(r=>inR(r.date,from,to));const fl=D.labour.filter(r=>inR(r.date,from,to));const ft=D.transport.filter(r=>inR(r.date,from,to));const fe=D.expenses.filter(r=>inR(r.date,from,to));
+  const totRev=fs.reduce((s,r)=>s+r.revenue,0),totP=fp.reduce((s,r)=>s+r.total,0),totL=fl.reduce((s,r)=>s+r.total,0),totT=ft.reduce((s,r)=>s+r.total,0),totE=fe.reduce((s,r)=>s+r.amt,0),totC=totP+totL+totT+totE;
+  return{totRev,totP,totL,totT,totE,totC,profit:totRev-totC,bagsBought:fp.reduce((s,r)=>s+r.bags,0),bagsSold:fs.reduce((s,r)=>s+r.bags,0),fs,fp};
+}
+function met(cls,icon,val,lbl){return'<div class="met '+cls+'"><div class="vi">'+icon+'</div><div class="v">'+val+'</div><div class="l">'+lbl+'</div></div>'}
+function rDash(){
+  const T=calcT('','');const co=D.credit.reduce((s,r)=>s+r.balance,0);
+  g('dm').innerHTML=met('met-blue','🛍️',T.bagsBought,'Bags Bought')+met('met-teal','💰',T.bagsSold,'Bags Sold')+met('met-green','📈',ghs(T.totRev),'Total Revenue')+met('met-red','📉',ghs(T.totC),'Total Costs')+met(T.profit>=0?'met-green':'met-red',T.profit>=0?'✅':'❌',ghs(Math.abs(T.profit)),T.profit>=0?'Net Profit':'Net Loss')+met('met-amber','⚠️',ghs(co),'Credit Owed');
+  const catIcons={Purchase:'🛒',Sale:'💰',Labour:'👷',Transport:'🚚',Expense:'🧾'};
+  const all=[...D.purchases.map(r=>({date:r.date,cat:'Purchase',desc:r.bags+' bags '+r.type,amt:r.total})),...D.sales.map(r=>({date:r.date,cat:'Sale',desc:r.bags+' bags to '+r.buyer,amt:r.revenue})),...D.labour.map(r=>({date:r.date,cat:'Labour',desc:r.name,amt:r.total})),...D.transport.map(r=>({date:r.date,cat:'Transport',desc:r.dest,amt:r.total})),...D.expenses.map(r=>({date:r.date,cat:'Expense',desc:r.desc,amt:r.amt}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  g('dt').innerHTML=all.length?all.map(r=>'<tr><td>'+r.date+'</td><td>'+(catIcons[r.cat]||'')+' '+r.cat+'</td><td>'+r.desc+'</td><td>'+ghs(r.amt)+'</td></tr>').join(''):'<tr><td colspan="4" style="text-align:center;padding:1.5rem;color:#888">No records yet — start adding data!</td></tr>';
+  const mx=Math.max(T.totRev,T.totC,1);
+  const bars=[['💰 Revenue',T.totRev,'#2e7d32'],['🛒 Purchases',T.totP,'#c62828'],['👷 Labour',T.totL,'#6a1b9a'],['🚚 Transport',T.totT,'#1565c0'],['🧾 Expenses',T.totE,'#ad1457']];
+  g('db').innerHTML=bars.map(function(x){return'<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px"><span style="color:#444;font-weight:600">'+x[0]+'</span><span style="color:#666">'+ghs(x[1])+'</span></div><div class="bar-w"><div class="bar-i" style="width:'+Math.round(x[1]/mx*100)+'%;background:'+x[2]+'"></div></div></div>'}).join('')+'<div style="margin-top:10px;padding-top:8px;border-top:2px solid #e8eaed;font-size:14px;font-weight:800;color:'+(T.profit>=0?'#2e7d32':'#c62828')+'">'+(T.profit>=0?'✅ Profit':'❌ Loss')+': '+ghs(Math.abs(T.profit))+'</div>';
+}
+function byRow(r,arr){return'<tr><td>'+r.date+'</td>'}
+function rBuy(){const from=gv('pf-a'),to=gv('pf-b'),rows=D.purchases.filter(r=>inR(r.date,from,to));g('ptb').innerHTML=rows.length?[...rows].reverse().map(r=>'<tr><td>'+r.date+'</td><td>🌾 '+r.type+'</td><td>'+r.bags+'</td><td>'+ghs(r.ppb)+'</td><td>'+ghs(r.sack)+'</td><td><strong>'+ghs(r.total)+'</strong></td><td>'+r.sup+'</td><td><span class="bx b'+(r.by==='admin'?'a':'w')+'">'+(r.by==='admin'?'👑':'👷')+' '+r.by+'</span></td><td>'+db('purchases',r.id,'Purchase '+r.date)+'</td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:1.2rem;color:#888">No purchase records found</td></tr>'}
+function rSell(){const from=gv('sf-a'),to=gv('sf-b'),pm=gv('sf-p');const rows=D.sales.filter(r=>inR(r.date,from,to)&&(!pm||r.pm===pm));const pmIcons={Cash:'💵','Mobile money':'📱','Bank transfer':'🏦',Credit:'📋'};g('stb').innerHTML=rows.length?[...rows].reverse().map(r=>'<tr><td>'+r.date+'</td><td>🌾 '+r.type+'</td><td>'+r.bags+'</td><td>'+ghs(r.price)+'</td><td><strong>'+ghs(r.revenue)+'</strong></td><td>'+r.buyer+'</td><td>'+(pmIcons[r.pm]||'')+ ' '+r.pm+'</td><td><span class="bx b'+(r.by==='admin'?'a':'w')+'">'+(r.by==='admin'?'👑':'👷')+' '+r.by+'</span></td><td>'+db('sales',r.id,'Sale '+r.date)+'</td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:1.2rem;color:#888">No sales records found</td></tr>'}
+function rCredit(){
+  const from=gv('cf-a'),to=gv('cf-b'),st=gv('cf-s');const rows=D.credit.filter(r=>inR(r.date,from,to)&&(!st||cSt(r)===st));
+  const co=rows.reduce((s,r)=>s+r.balance,0),cp=rows.reduce((s,r)=>s+r.paid,0),ov=rows.filter(r=>cSt(r)==='Overdue').length;
+  g('cm').innerHTML=met('met-blue','📋',rows.length,'Credit Sales')+met('met-amber','⚠️',ghs(co),'Total Owed')+met('met-green','✅',ghs(cp),'Collected')+met('met-red','🔴',ov,'Overdue');
+  g('ctb').innerHTML=rows.length?[...rows].reverse().map(r=>{const s=cSt(r);return'<tr><td>'+r.date+'</td><td title="'+r.buyer+'">'+r.buyer+'</td><td>'+r.phone+'</td><td>'+r.bags+'</td><td>'+ghs(r.total)+'</td><td style="color:#2e7d32;font-weight:700">'+ghs(r.paid)+'</td><td style="color:'+(r.balance>0?'#c62828':'#2e7d32')+';font-weight:700">'+ghs(r.balance)+'</td><td>'+(r.due||'-')+'</td><td>'+sBdg(s)+'</td><td>'+db('credit',r.id,'Credit '+r.buyer)+'</td></tr>'}).join(''):'<tr><td colspan="10" style="text-align:center;padding:1.2rem;color:#888">No credit records found</td></tr>';
+}
+function rLab(){const from=gv('lf-a'),to=gv('lf-b'),rows=D.labour.filter(r=>inR(r.date,from,to));g('ltb').innerHTML=rows.length?[...rows].reverse().map(r=>'<tr><td>'+r.date+'</td><td>👷 '+r.name+'</td><td>'+r.sacks+'</td><td>'+ghs(r.rate)+'</td><td><strong>'+ghs(r.total)+'</strong></td><td>'+(r.notes||'-')+'</td><td><span class="bx b'+(r.by==='admin'?'a':'w')+'">'+(r.by==='admin'?'👑':'👷')+' '+r.by+'</span></td><td>'+db('labour',r.id,'Labour '+r.name)+'</td></tr>').join(''):'<tr><td colspan="8" style="text-align:center;padding:1.2rem;color:#888">No labour records found</td></tr>'}
+function rTrn(){const from=gv('tf-a'),to=gv('tf-b'),dest=gv('tf-dest');const rows=D.transport.filter(r=>inR(r.date,from,to)&&(!dest||r.dest===dest));const dIcons={Kumasi:'📍',Accra:'📍',Nsawam:'📍',Tepa:'📍',Other:'📍'};g('ttb').innerHTML=rows.length?[...rows].reverse().map(r=>'<tr><td>'+r.date+'</td><td>📍 '+r.dest+'</td><td>'+r.bags+'</td><td>'+ghs(r.fee)+'</td><td><strong>'+ghs(r.total)+'</strong></td><td>'+r.driver+'</td><td><span class="bx b'+(r.by==='admin'?'a':'w')+'">'+(r.by==='admin'?'👑':'👷')+' '+r.by+'</span></td><td>'+db('transport',r.id,'Transport '+r.dest)+'</td></tr>').join(''):'<tr><td colspan="8" style="text-align:center;padding:1.2rem;color:#888">No transport records found</td></tr>'}
+function rExp(){const from=gv('ef-a'),to=gv('ef-b'),cat=gv('ef-c');const rows=D.expenses.filter(r=>inR(r.date,from,to)&&(!cat||r.cat===cat));const cIcons={Fuel:'⛽',Equipment:'🔧',Storage:'🏚️','Food/Water':'🍽️',Other:'📌'};g('etb').innerHTML=rows.length?[...rows].reverse().map(r=>'<tr><td>'+r.date+'</td><td>'+r.desc+'</td><td>'+(cIcons[r.cat]||'')+ ' '+r.cat+'</td><td><strong>'+ghs(r.amt)+'</strong></td><td><span class="bx b'+(r.by==='admin'?'a':'w')+'">'+(r.by==='admin'?'👑':'👷')+' '+r.by+'</span></td><td>'+db('expenses',r.id,'Expense '+r.desc)+'</td></tr>').join(''):'<tr><td colspan="6" style="text-align:center;padding:1.2rem;color:#888">No expense records found</td></tr>'}
+function rPL(){
+  const admin=ia();g('pl-lk').classList.toggle('hid',admin);g('pl-sd').style.display=admin?'block':'none';
+  const from=gv('plf-a'),to=gv('plf-b');const T=calcT(from,to);const margin=T.totRev>0?((T.profit/T.totRev)*100).toFixed(1):'0.0';
+  g('plm').innerHTML=met('met-green','📈',ghs(T.totRev),'Revenue'+(from||to?' (Filtered)':''))+met('met-red','📉',ghs(T.totC),'Total Costs')+met(T.profit>=0?'met-green':'met-red',T.profit>=0?'✅':'❌',ghs(Math.abs(T.profit)),T.profit>=0?'Net Profit':'Net Loss')+met(T.profit>=0?'met-teal':'met-red','📊',margin+'%','Profit Margin');
+  const bars=[['🛒 Rice purchases',T.totP,T.totC],['👷 Labour',T.totL,T.totC],['🚚 Transport',T.totT,T.totC],['🧾 Other expenses',T.totE,T.totC]];
+  const bColors=['#c62828','#6a1b9a','#1565c0','#ad1457'];
+  g('plcb').innerHTML=bars.map(function(x,i){const pct=x[2]>0?((x[1]/x[2])*100).toFixed(1):'0.0';return'<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="font-weight:700">'+x[0]+'</span><span style="color:#666">'+ghs(x[1])+' ('+pct+'%)</span></div><div class="bar-w"><div class="bar-i" style="width:'+pct+'%;background:'+bColors[i]+'"></div></div></div>'}).join('');
+  if(admin){const avg=T.bagsBought>0?T.totC/T.bagsBought:0;g('plstb').innerHTML=T.fs.length?[...T.fs].reverse().map(r=>{const ce=avg*r.bags,gp=r.revenue-ce,m=r.revenue>0?((gp/r.revenue)*100).toFixed(1):'0.0';return'<tr><td>'+r.date+'</td><td>🌾 '+r.type+'</td><td>'+r.bags+'</td><td>'+ghs(r.revenue)+'</td><td>'+ghs(ce.toFixed(2))+'</td><td style="color:'+(gp>=0?'#2e7d32':'#c62828')+';font-weight:700">'+(gp>=0?'✅ ':'❌ ')+ghs(gp)+'</td><td><span class="bx '+(gp>=0?'bp':'ba')+'">'+m+'%</span></td></tr>'}).join(''):'<tr><td colspan="7" style="text-align:center;padding:1.2rem;color:#888">No sales in selected range</td></tr>'}
+}
+function rStock(){const admin=ia();g('sk-lk').classList.toggle('hid',admin);g('sk-ed').style.display=admin?'block':'none';g('skm').innerHTML=met('met-green','🌾',D.stock.rice,'Bags in Stock')+met('met-blue','🗄️',D.stock.sacks,'Empty Sacks')+met('met-purple','📦',D.stock.other||'—','Other Items')+met('met-amber','📝',D.stock.notes||'—','Notes');if(admin){g('sk-r').value=D.stock.rice||'';g('sk-s').value=D.stock.sacks||'';g('sk-o').value=D.stock.other||'';g('sk-n').value=D.stock.notes||''}}
+function rAudit(){const from=gv('af-a'),to=gv('af-b');const rows=D.trail.filter(r=>!from&&!to?true:inR((r.time||'').substring(0,12),from,to));const aIcons={Purchase:'🛒',Sale:'💰',Labour:'👷',Transport:'🚚',Expense:'🧾','Credit sale':'📋','Credit payment':'💳','Stock update':'📦','Auto credit':'🔄',Deleted:'🗑️'};g('aul').innerHTML=rows.length?rows.map(t=>'<div class="te"><strong>'+(aIcons[t.action]||'📌')+' '+t.action+'</strong> — '+t.detail+'<div class="tm"><span>🕐 '+t.time+'</span><span class="bx b'+(t.role==='admin'?'a':'w')+'">'+(t.role==='admin'?'👑':'👷')+' '+t.user+'</span></div></div>').join(''):'<p style="color:#888;font-size:12px;padding:.5rem">No audit entries found</p>'}
+function toCSV(rows,headers){return[headers.join(','),...rows.map(r=>headers.map(h=>{const v=r[h]!==undefined?String(r[h]):'';return v.includes(',')||v.includes('"')?'"'+v.replace(/"/g,'""')+'"':v}).join(','))].join('\n')}
+function dlFile(name,content,mime){const a=document.createElement('a');a.href='data:'+mime+';charset=utf-8,'+encodeURIComponent(content);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function ts(){return new Date().toISOString().split('T')[0]}
+function xCSV(type){
+  if(type==='purchases')dlFile('purchases_'+ts()+'.csv',toCSV(D.purchases,['date','type','bags','ppb','sack','total','sup','by']),'text/csv');
+  else if(type==='sales')dlFile('sales_'+ts()+'.csv',toCSV(D.sales,['date','type','bags','price','revenue','buyer','pm','by']),'text/csv');
+  else if(type==='credit')dlFile('credit_'+ts()+'.csv',toCSV(D.credit.map(r=>Object.assign({},r,{status:cSt(r)})),['date','buyer','phone','type','bags','price','total','paid','balance','due','status','by']),'text/csv');
+  else if(type==='labour')dlFile('labour_'+ts()+'.csv',toCSV(D.labour,['date','name','sacks','rate','total','notes','by']),'text/csv');
+  else if(type==='transport')dlFile('transport_'+ts()+'.csv',toCSV(D.transport,['date','dest','bags','fee','total','driver','by']),'text/csv');
+  else if(type==='expenses')dlFile('expenses_'+ts()+'.csv',toCSV(D.expenses,['date','desc','cat','amt','by']),'text/csv');
+  else if(type==='trail')dlFile('audit_'+ts()+'.csv',toCSV(D.trail,['time','user','role','action','detail']),'text/csv');
+  else if(type==='all'){const T=calcT('','');dlFile('rice_all_'+ts()+'.csv','RICE BUSINESS TRACKER - FULL EXPORT\nDate,'+ts()+'\n\n=== PURCHASES ===\n'+toCSV(D.purchases,['date','type','bags','ppb','sack','total','sup','by'])+'\n\n=== SALES ===\n'+toCSV(D.sales,['date','type','bags','price','revenue','buyer','pm','by'])+'\n\n=== CREDIT ===\n'+toCSV(D.credit.map(r=>Object.assign({},r,{status:cSt(r)})),['date','buyer','phone','type','bags','total','paid','balance','due','status'])+'\n\n=== LABOUR ===\n'+toCSV(D.labour,['date','name','sacks','rate','total','notes','by'])+'\n\n=== TRANSPORT ===\n'+toCSV(D.transport,['date','dest','bags','fee','total','driver','by'])+'\n\n=== EXPENSES ===\n'+toCSV(D.expenses,['date','desc','cat','amt','by'])+'\n\n=== SUMMARY ===\nRevenue,'+T.totRev.toFixed(2)+'\nCosts,'+T.totC.toFixed(2)+'\nProfit/Loss,'+T.profit.toFixed(2),'text/csv')}
+}
+function pSty(){return'<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:2rem;color:#222;max-width:820px;margin:0 auto;font-size:13px}h1{font-size:20px;margin-bottom:4px;color:#1b5e20}h2{font-size:14px;margin:1.2rem 0 6px;border-bottom:2px solid #2e7d32;padding-bottom:3px;color:#2e7d32}table{width:100%;border-collapse:collapse;margin-bottom:1rem}th{background:#2e7d32;color:#fff;padding:6px 8px;text-align:left;font-size:12px}td{padding:5px 8px;border-bottom:1px solid #eee;font-size:12px}tr:nth-child(even) td{background:#f1f8e9}.sum{background:#f9fbe7;border:1px solid #c8e6c9;border-radius:8px;padding:1rem;margin-bottom:1rem}.sr{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #e8f5e9;font-size:13px}.ok{color:#2e7d32;font-weight:800}.bad{color:#c62828;font-weight:800}.warn{color:#e65100;font-weight:800}@media print{button{display:none!important}}</style>'}
+function pHdr(title){return pSty()+'<div style="background:linear-gradient(90deg,#1b5e20,#2e7d32);color:#fff;padding:1rem 1.5rem;border-radius:10px;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:20px;font-weight:800">🌾 Rice Business Tracker</div><div style="font-size:12px;opacity:.85">'+title+'</div></div><div style="font-size:12px;opacity:.75;text-align:right">Generated: '+nw()+'</div></div>'}
+function pFoot(win){win.document.write('<br><button onclick="window.print()" style="padding:11px 28px;background:#2e7d32;color:#fff;border:none;border-radius:10px;font-size:14px;cursor:pointer;font-weight:800">🖨️ Print / Save as PDF</button></body></html>');win.document.close()}
+function xPDF(type){
+  const win=window.open('','_blank');const T=calcT('','');
+  if(type==='purchases'){win.document.write(pHdr('Purchase Records')+'<h2>🛒 Purchases ('+D.purchases.length+')</h2><table><thead><tr><th>Date</th><th>Type</th><th>Bags</th><th>Price/bag</th><th>Sack cost</th><th>Total (GHS)</th><th>Supplier</th><th>By</th></tr></thead><tbody>'+D.purchases.map(r=>'<tr><td>'+r.date+'</td><td>'+r.type+'</td><td>'+r.bags+'</td><td>'+ghs(r.ppb)+'</td><td>'+ghs(r.sack)+'</td><td><strong>'+ghs(r.total)+'</strong></td><td>'+r.sup+'</td><td>'+r.by+'</td></tr>').join('')+'</tbody></table>')}
+  else if(type==='sales'){win.document.write(pHdr('Sales Records')+'<h2>💰 Sales ('+D.sales.length+')</h2><table><thead><tr><th>Date</th><th>Type</th><th>Bags</th><th>Price/bag</th><th>Revenue</th><th>Buyer</th><th>Payment</th><th>By</th></tr></thead><tbody>'+D.sales.map(r=>'<tr><td>'+r.date+'</td><td>'+r.type+'</td><td>'+r.bags+'</td><td>'+ghs(r.price)+'</td><td><strong>'+ghs(r.revenue)+'</strong></td><td>'+r.buyer+'</td><td>'+r.pm+'</td><td>'+r.by+'</td></tr>').join('')+'</tbody></table>')}
+  else if(type==='credit'){const co=D.credit.reduce((s,r)=>s+r.balance,0),cp=D.credit.reduce((s,r)=>s+r.paid,0);win.document.write(pHdr('Credit Sales Report')+'<div class="sum"><div class="sr"><span>Total credit sales</span><span>'+D.credit.length+'</span></div><div class="sr"><span>Total owed</span><span class="warn">'+ghs(co)+'</span></div><div class="sr"><span>Total collected</span><span class="ok">'+ghs(cp)+'</span></div><div class="sr"><span>Overdue accounts</span><span class="bad">'+D.credit.filter(r=>cSt(r)==='Overdue').length+'</span></div></div><h2>📋 Credit Records</h2><table><thead><tr><th>Date</th><th>Buyer</th><th>Phone</th><th>Bags</th><th>Total</th><th>Paid</th><th>Balance</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+D.credit.map(r=>'<tr><td>'+r.date+'</td><td>'+r.buyer+'</td><td>'+r.phone+'</td><td>'+r.bags+'</td><td>'+ghs(r.total)+'</td><td class="ok">'+ghs(r.paid)+'</td><td class="'+(r.balance>0?'bad':'ok')+'">'+ghs(r.balance)+'</td><td>'+(r.due||'-')+'</td><td>'+cSt(r)+'</td></tr>').join('')+'</tbody></table>')}
+  else if(type==='labour'){win.document.write(pHdr('Labour Records')+'<h2>👷 Labour Payments ('+D.labour.length+')</h2><table><thead><tr><th>Date</th><th>Worker</th><th>Sacks</th><th>Rate/sack</th><th>Total</th><th>Notes</th><th>By</th></tr></thead><tbody>'+D.labour.map(r=>'<tr><td>'+r.date+'</td><td>'+r.name+'</td><td>'+r.sacks+'</td><td>'+ghs(r.rate)+'</td><td><strong>'+ghs(r.total)+'</strong></td><td>'+(r.notes||'-')+'</td><td>'+r.by+'</td></tr>').join('')+'</tbody></table>')}
+  else if(type==='transport'){win.document.write(pHdr('Transport Records')+'<h2>🚚 Transport ('+D.transport.length+')</h2><table><thead><tr><th>Date</th><th>Destination</th><th>Bags</th><th>Fee/bag</th><th>Total</th><th>Driver</th><th>By</th></tr></thead><tbody>'+D.transport.map(r=>'<tr><td>'+r.date+'</td><td>📍 '+r.dest+'</td><td>'+r.bags+'</td><td>'+ghs(r.fee)+'</td><td><strong>'+ghs(r.total)+'</strong></td><td>'+r.driver+'</td><td>'+r.by+'</td></tr>').join('')+'</tbody></table>')}
+  else if(type==='expenses'){win.document.write(pHdr('Expense Records')+'<h2>🧾 Expenses ('+D.expenses.length+')</h2><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>By</th></tr></thead><tbody>'+D.expenses.map(r=>'<tr><td>'+r.date+'</td><td>'+r.desc+'</td><td>'+r.cat+'</td><td><strong>'+ghs(r.amt)+'</strong></td><td>'+r.by+'</td></tr>').join('')+'</tbody></table>')}
+  else if(type==='trail'){win.document.write(pHdr('Audit Trail')+'<h2>🕵️ Audit Trail ('+D.trail.length+' entries)</h2><table><thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Detail</th></tr></thead><tbody>'+D.trail.map(t=>'<tr><td>'+t.time+'</td><td>'+t.user+'</td><td>'+t.role+'</td><td>'+t.action+'</td><td>'+t.detail+'</td></tr>').join('')+'</tbody></table>')}
+  else if(type==='pl'){const margin=T.totRev>0?((T.profit/T.totRev)*100).toFixed(1):'0.0';const co=D.credit.reduce((s,r)=>s+r.balance,0);win.document.write(pHdr('Profit & Loss Report')+'<div class="sum"><div class="sr"><span>💰 Total revenue</span><span><strong>'+ghs(T.totRev)+'</strong></span></div><div class="sr"><span>🛒 Rice purchases</span><span>'+ghs(T.totP)+'</span></div><div class="sr"><span>👷 Labour payments</span><span>'+ghs(T.totL)+'</span></div><div class="sr"><span>🚚 Transport fees</span><span>'+ghs(T.totT)+'</span></div><div class="sr"><span>🧾 Other expenses</span><span>'+ghs(T.totE)+'</span></div><div class="sr"><span><strong>📉 Total costs</strong></span><span><strong>'+ghs(T.totC)+'</strong></span></div><div class="sr"><span><strong>'+(T.profit>=0?'✅ Net profit':'❌ Net loss')+'</strong></span><span class="'+(T.profit>=0?'ok':'bad')+'">'+ghs(Math.abs(T.profit))+'</span></div><div class="sr"><span>📊 Profit margin</span><span>'+margin+'%</span></div><div class="sr"><span>🛍️ Bags bought</span><span>'+T.bagsBought+'</span></div><div class="sr"><span>💰 Bags sold</span><span>'+T.bagsSold+'</span></div><div class="sr"><span>⚠️ Outstanding credit</span><span class="warn">'+ghs(co)+'</span></div></div><h2>💰 All Sales</h2><table><thead><tr><th>Date</th><th>Type</th><th>Bags</th><th>Price/bag</th><th>Revenue</th><th>Buyer</th><th>Payment</th></tr></thead><tbody>'+D.sales.map(r=>'<tr><td>'+r.date+'</td><td>'+r.type+'</td><td>'+r.bags+'</td><td>'+ghs(r.price)+'</td><td><strong>'+ghs(r.revenue)+'</strong></td><td>'+r.buyer+'</td><td>'+r.pm+'</td></tr>').join('')+'</tbody></table><h2>⚠️ Unpaid Credit Accounts</h2><table><thead><tr><th>Buyer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+D.credit.filter(r=>r.balance>0).map(r=>'<tr><td>'+r.buyer+'</td><td>'+ghs(r.total)+'</td><td class="ok">'+ghs(r.paid)+'</td><td class="bad">'+ghs(r.balance)+'</td><td>'+(r.due||'-')+'</td><td>'+cSt(r)+'</td></tr>').join('')+'</tbody></table>')}
+  pFoot(win);
+}
+function rUsers(){
+  const admin=ia();
+  g('users-lock').classList.toggle('hid',admin);
+  g('user-form-card').style.display=admin?'block':'none';
+  const admins=USERS.filter(u=>u.role==='admin').length;
+  const workers=USERS.filter(u=>u.role==='worker').length;
+  const active=USERS.filter(u=>u.active!==false).length;
+  g('user-mets').innerHTML=
+    met('met-blue','👥',USERS.length,'Total Users')+
+    met('met-purple','👑',admins,'Admins')+
+    met('met-teal','👷',workers,'Workers')+
+    met('met-green','✅',active,'Active');
+  if(!admin){g('user-tbl').innerHTML='<tr><td colspan="6" style="text-align:center;padding:1.2rem;color:#888">🔒 Admin access required</td></tr>';return}
+  g('user-tbl').innerHTML=USERS.length?USERS.map((u,i)=>{
+    const isMe=u.username===cu;
+    const active=u.active!==false;
+    const roleBadge=u.role==='admin'?'<span class="bx ba">👑 Admin</span>':'<span class="bx bw">👷 Worker</span>';
+    const statusBadge=active?'<span class="bx bp">✅ Active</span>':'<span class="bx bl">⛔ Disabled</span>';
+    const canDel=!isMe&&!(u.role==='admin'&&USERS.filter(x=>x.role==='admin'&&x.active!==false).length<=1);
+    return '<tr>'
+      +'<td style="color:#aaa;font-weight:700">'+(i+1)+'</td>'
+      +'<td><strong>'+(isMe?'⭐ ':'')+u.username+'</strong>'+(isMe?' <span style="font-size:10px;color:#888">(you)</span>':'')+'</td>'
+      +'<td>'+roleBadge+'</td>'
+      +'<td style="font-size:11px;color:#888">'+(u.lastLogin||'Never')+'</td>'
+      +'<td>'+statusBadge+'</td>'
+      +'<td style="display:flex;gap:5px;flex-wrap:wrap">'
+        +'<button class="btn-xs btn-xb" onclick="editUser('+u.id+')">✏️ Edit</button>'
+        +(active&&!isMe?'<button class="btn-xs" style="background:#fce8e6;color:#c62828" onclick="toggleUser('+u.id+')">⛔ Disable</button>':'')
+        +(!active?'<button class="btn-xs btn-xg" onclick="toggleUser('+u.id+')">✅ Enable</button>':'')
+        +(canDel?'<button class="btn-xs btn-xr" onclick="deleteUser('+u.id+')">🗑️</button>':'')
+      +'</td>'
+    +'</tr>';
+  }).join(''):'<tr><td colspan="6" style="text-align:center;padding:1.2rem;color:#888">No users found</td></tr>';
+}
+
+function saveUser(){
+  if(!ia()){alert('Admin only');return}
+  const name=gv('u-name'),pass=gv('u-pass'),role=gv('u-role'),eid=parseInt(gv('u-edit-id')||'0');
+  if(!name){alert('Username cannot be blank');return}
+  if(!pass&&!eid){alert('Password cannot be blank for new users');return}
+  const exists=USERS.find(u=>u.username===name&&u.id!==eid);
+  if(exists){alert('That username is already taken. Choose a different one.');return}
+  if(eid){
+    const rec=USERS.find(u=>u.id===eid);
+    if(!rec){alert('User not found');return}
+    const oldName=rec.username;const oldRole=rec.role;
+    rec.username=name;if(pass)rec.pass=pass;rec.role=role;
+    tr('User edited','Username: '+oldName+(oldName!==name?' → '+name:'')+' | Role: '+oldRole+(oldRole!==role?' → '+role:'')+(pass?' | Password changed':''));
+    if(eid===cuid){cu=name;}
+    cancelEdit();
+  } else {
+    const newU={id:Date.now(),username:name,pass,role,active:true,lastLogin:'',created:nw()};
+    USERS.push(newU);
+    tr('User created','New '+role+': '+name);
+    g('u-name').value='';g('u-pass').value='';g('u-role').value='worker';
+  }
+  svU();alert('✅ User saved successfully!');rUsers();
+}
+
+function editUser(id){
+  if(!ia())return;
+  const rec=USERS.find(u=>u.id===id);if(!rec)return;
+  g('u-edit-id').value=id;
+  g('u-name').value=rec.username;
+  g('u-pass').value='';
+  g('u-role').value=rec.role;
+  g('uform-icon').textContent='✏️';
+  g('uform-title').textContent='Edit User: '+rec.username;
+  g('u-cancel').style.display='inline-flex';
+  g('user-form-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function cancelEdit(){
+  g('u-edit-id').value='';g('u-name').value='';g('u-pass').value='';g('u-role').value='worker';
+  g('uform-icon').textContent='➕';g('uform-title').textContent='Add New User';
+  g('u-cancel').style.display='none';
+}
+
+function toggleUser(id){
+  if(!ia())return;
+  const rec=USERS.find(u=>u.id===id);if(!rec)return;
+  if(rec.id===cuid){alert('You cannot disable your own account.');return}
+  if(rec.role==='admin'&&rec.active!==false&&USERS.filter(u=>u.role==='admin'&&u.active!==false).length<=1){alert('Cannot disable the last active admin account.');return}
+  rec.active=rec.active===false?true:false;
+  tr('User '+(rec.active?'enabled':'disabled'),rec.username+' ('+rec.role+') '+(rec.active?'enabled':'disabled'));
+  svU();rUsers();
+}
+
+function deleteUser(id){
+  if(!ia())return;
+  const rec=USERS.find(u=>u.id===id);if(!rec)return;
+  if(rec.id===cuid){alert('You cannot delete your own account.');return}
+  if(rec.role==='admin'&&USERS.filter(u=>u.role==='admin').length<=1){alert('Cannot delete the last admin account.');return}
+  if(!confirm('Delete user "'+rec.username+'"? This cannot be undone.'))return;
+  USERS=USERS.filter(u=>u.id!==id);
+  tr('User deleted',rec.username+' ('+rec.role+') was deleted');
+  svU();rUsers();
+}
+</script>
+</body>
+</html>
